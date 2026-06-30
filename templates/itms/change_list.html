@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Mudanças - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0;">Gerenciamento de Mudanças</h1>
+    <a href="{% url 'itms:change_create' %}" class="btn btn-primary">Nova Mudança</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="search" placeholder="Buscar por número, título ou cliente..." value="{{ request.GET.search }}" class="form-control">
+    <button type="submit" class="btn btn-outline">Buscar</button>
+    {% if request.GET.search %}
+        <a href="{% url 'itms:change_list' %}" class="btn btn-outline">Limpar</a>
+    {% endif %}
+</form>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Cliente</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Status</th>
+                <th>Data Planejada</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for change in changes %}
+            <tr>
+                <td><strong>{{ change.change_number }}</strong></td>
+                <td>{{ change.client.nome_fantasia }}</td>
+                <td>{{ change.titulo }}</td>
+                <td>{{ change.get_tipo_display }}</td>
+                <td>
+                    <span class="status-indicator status-{{ change.status }}"></span>
+                    {{ change.get_status_display }}
+                </td>
+                <td class="{% if change.data_planejada < now %}text-warning{% endif %}">
+                    {{ change.data_planejada|date:"d/m/Y H:i" }}
+                </td>
+                <td style="text-align: right;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <a href="{% url 'itms:change_edit' change.pk %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Editar</a>
+                        <form action="{% url 'itms:change_delete' change.pk %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta mudança?');" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    Nenhuma mudança encontrada.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

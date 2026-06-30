@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ERP UFG{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/imask"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'itms:dashboard' %}" class="navbar-brand">ERP UFG</a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'itms:dashboard' %}">Dashboard</a>
+                <a href="{% url 'cliente_list' %}">Clientes</a>
+                <a href="{% url 'itms:ticket_list' %}">Tickets</a>
+                <a href="{% url 'itms:change_list' %}">Mudanças</a>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" style="background: none; border: none; color: var(--text-muted); font-weight: 500; cursor: pointer; font-family: inherit; font-size: inherit;">Sair</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Entrar</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Phone Mask
+            document.querySelectorAll('[data-mask="phone"]').forEach(function(el) {
+                IMask(el, { mask: '(00) 00000-0000' });
+            });
+
+            // Document Mask (CPF/CNPJ dynamic)
+            document.querySelectorAll('[data-mask="document"]').forEach(function(el) {
+                IMask(el, {
+                    mask: [
+                        { mask: '000.000.000-00', type: 'CPF' },
+                        { mask: '00.000.000/0000-00', type: 'CNPJ' }
+                    ],
+                    dispatch: function (appended, dynamicMasked) {
+                        const number = (dynamicMasked.value + appended).replace(/\D/g, '');
+                        return number.length <= 11 ? dynamicMasked.compiledMasks[0] : dynamicMasked.compiledMasks[1];
+                    }
+                });
+            });
+
+            // Date Mask
+            document.querySelectorAll('[type="date"]').forEach(function(el) {
+                // Browsers usually handle type="date" well, but for text inputs:
+                // IMask(el, { mask: Date, pattern: 'd/`m/`Y' });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0;">Clientes</h1>
+    <a href="{% url 'cliente_create' %}" class="btn btn-primary">Novo Cliente</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="search" placeholder="Buscar por nome ou CPF/CNPJ..." value="{{ request.GET.search }}" class="form-control">
+    <button type="submit" class="btn btn-outline">Buscar</button>
+    {% if request.GET.search %}
+        <a href="{% url 'cliente_list' %}" class="btn btn-outline">Limpar</a>
+    {% endif %}
+</form>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th>Nome Fantasia / Razão Social</th>
+                <th>E-mail</th>
+                <th>CNPJ/CPF</th>
+                <th>Status</th>
+                <th style="text-align: right;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clientes %}
+            <tr>
+                <td>
+                    <div style="font-weight: 600; color: var(--primary-color);">{{ cliente.nome_fantasia }}</div>
+                    <div style="font-size: 0.8125rem; color: var(--text-muted);">{{ cliente.razao_social }}</div>
+                </td>
+                <td>{{ cliente.email }}</td>
+                <td>{{ cliente.cnpj_cpf }}</td>
+                <td>
+                    <span class="status-indicator status-{{ cliente.status }}"></span>
+                    {{ cliente.get_status_display }}
+                </td>
+                <td style="text-align: right;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <a href="{% url 'cliente_update' cliente.pk %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Editar</a>
+                        <a href="{% url 'cliente_delete' cliente.pk %}" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Excluir</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    Nenhum cliente encontrado.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

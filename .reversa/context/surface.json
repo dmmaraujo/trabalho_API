@@ -1,0 +1,49 @@
+{
+  "project_name": "erp-ufg",
+  "scout_version": "1.0.0",
+  "timestamp": "2026-05-13T17:54:00Z",
+  "stack": {
+    "languages": [
+      { "name": "Python", "count": 25, "percentage": 90 },
+      { "name": "HTML", "count": 10, "percentage": 8 },
+      { "name": "CSS", "count": 1, "percentage": 2 }
+    ],
+    "main_framework": "Django",
+    "package_manager": "pip",
+    "database": "SQLite"
+  },
+  "modules": [
+    {
+      "name": "clientes",
+      "path": "./clientes",
+      "type": "django-app",
+      "responsibilities": "Gestão de cadastro de clientes"
+    },
+    {
+      "name": "itms",
+      "path": "./itms",
+      "type": "django-app",
+      "responsibilities": "Gerenciamento de tickets e mudanças (Arquitetura Limpa)"
+    },
+    {
+      "name": "core",
+      "path": "./core",
+      "type": "django-config",
+      "responsibilities": "Configurações globais do sistema"
+    }
+  ],
+  "entry_points": [
+    "manage.py",
+    "start.sh"
+  ],
+  "organization_suggestion": {
+    "granularity": "module",
+    "rationale": "O projeto está organizado em apps Django bem definidos (clientes, itms) que atuam como domínios isolados.",
+    "signals": [
+      {
+        "type": "directory_structure",
+        "evidence": ["./clientes", "./itms"]
+      }
+    ]
+  }
+}

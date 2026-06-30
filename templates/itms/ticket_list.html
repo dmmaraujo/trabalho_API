@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Tickets - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0;">Tickets</h1>
+    <a href="{% url 'itms:ticket_create' %}" class="btn btn-primary">Novo Ticket</a>
+</div>
+
+<form method="get" class="search-bar">
+    <input type="text" name="search" placeholder="Buscar por número, título ou cliente..." value="{{ request.GET.search }}" class="form-control">
+    <button type="submit" class="btn btn-outline">Buscar</button>
+    {% if request.GET.search %}
+        <a href="{% url 'itms:ticket_list' %}" class="btn btn-outline">Limpar</a>
+    {% endif %}
+</form>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Cliente</th>
+                <th>Título</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Prazo SLA</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td><strong>{{ ticket.ticket_number }}</strong></td>
+                <td>
+                    <div style="font-weight: 500;">{{ ticket.client.nome_fantasia }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ticket.solicitante }}</div>
+                </td>
+                <td>{{ ticket.titulo }}</td>
+                <td><span class="badge badge-priority-{{ ticket.prioridade }}">{{ ticket.get_prioridade_display }}</span></td>
+                <td>
+                    <span class="status-indicator status-{{ ticket.status }}"></span>
+                    {{ ticket.get_status_display }}
+                </td>
+                <td>
+                    <div class="{% if ticket.prazo < now %}text-danger{% endif %}" style="font-size: 0.875rem;">
+                        {{ ticket.prazo|date:"d/m/Y H:i" }}
+                    </div>
+                </td>
+                <td style="text-align: right;">
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <a href="{% url 'itms:ticket_edit' ticket.pk %}" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Editar</a>
+                        <form action="{% url 'itms:ticket_delete' ticket.pk %}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este ticket?');" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">Excluir</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    Nenhum ticket encontrado.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

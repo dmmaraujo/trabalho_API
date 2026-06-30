@@ -1,0 +1,23 @@
+{
+  "skill_name": "python-ai-expert",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a design and a Python implementation (FastAPI) for a multi-agent system that analyzes financial reports. One agent should extract data using Gemini API, and another agent should summarize the findings and check for inconsistencies. Include a basic frontend using Streamlit.",
+      "expected_output": "A production-ready architecture design, FastAPI backend with multi-agent logic (using Gemini), and a Streamlit frontend script.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Develop a RAG pipeline using Python and LlamaIndex. It should use a vector database (ChromaDB) to store embeddings of PDF documents. Implement a semantic search endpoint using FastAPI and a simple HTML/JS frontend to query it.",
+      "expected_output": "Full RAG implementation with LlamaIndex and ChromaDB, a FastAPI endpoint for searching, and a semantic web interface.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I have an Ollama instance running Llama 3 locally. I need a Python script that integrates it into a production pipeline. The script should handle concurrent requests, implement a retry mechanism for failed inferences, and provide a basic performance log (latency, tokens per second). Show how to use a quantized model to save resources.",
+      "expected_output": "Robust integration script for Ollama with error handling, logging, and documentation on quantization.",
+      "files": []
+    }
+  ]
+}

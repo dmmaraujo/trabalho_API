@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Editar Cliente{% else %}Novo Cliente{% endif %} - ERP UFG
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'cliente_list' %}" style="text-decoration: none; color: var(--text-muted); font-size: 0.875rem;">&larr; Voltar para a lista</a>
+        <h1 style="margin-top: 0.5rem;">{% if object %}Editar Cliente{% else %}Novo Cliente{% endif %}</h1>
+    </div>
+
+    <div class="card">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color: var(--danger-color); font-size: 0.875rem; margin-top: 0.25rem;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                    {% if field.help_text %}
+                        <p style="color: var(--text-muted); font-size: 0.75rem;">{{ field.help_text }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+                <a href="{% url 'cliente_list' %}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

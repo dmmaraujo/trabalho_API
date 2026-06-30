@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="margin: 0;">Dashboard ITMS</h1>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card stat-card">
+        <h3>Clientes Ativos</h3>
+        <div class="stat-value">{{ total_clients }}</div>
+        <a href="{% url 'cliente_list' %}" class="card-link">Ver todos</a>
+    </div>
+    
+    <div class="card stat-card">
+        <h3>Tickets Abertos</h3>
+        <div class="stat-value">{{ open_tickets }}</div>
+        <a href="{% url 'itms:ticket_list' %}" class="card-link">Ver todos</a>
+    </div>
+    
+    <div class="card stat-card">
+        <h3>Mudanças Pendentes</h3>
+        <div class="stat-value">{{ pending_changes }}</div>
+        <a href="{% url 'itms:change_list' %}" class="card-link">Ver todas</a>
+    </div>
+</div>
+
+<div style="margin-top: 3rem;">
+    <h2 style="margin-bottom: 1.5rem;">Ações Rápidas</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'cliente_create' %}" class="btn btn-primary">Cadastrar Novo Cliente</a>
+        <a href="{% url 'itms:ticket_create' %}" class="btn btn-outline">Abrir Novo Ticket</a>
+        <a href="{% url 'itms:ticket_chat' %}" class="btn btn-ai" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill: white;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></polygon></svg>
+            Perguntar à IA (Tickets)
+        </a>
+    </div>
+</div>
+{% endblock %}

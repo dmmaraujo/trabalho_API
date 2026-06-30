@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo Ticket - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'itms:ticket_list' %}" style="text-decoration: none; color: var(--text-muted); font-size: 0.875rem;">&larr; Voltar para a lista</a>
+        <h1 style="margin-top: 0.5rem;">Abrir Novo Ticket</h1>
+    </div>
+
+    <div class="card">
+        <form method="post" class="form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div style="color: var(--danger-color); font-size: 0.875rem; margin-top: 0.25rem;">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem; align-items: center;">
+                <button type="submit" class="btn btn-primary">
+                    {% if form.instance.pk %}Salvar Alterações{% else %}Abrir Ticket{% endif %}
+                </button>
+                
+                {% if form.instance.ticket_number %}
+                    <button type="button" class="btn btn-ai btn-ai-help" 
+                            data-ticket-number="{{ form.instance.ticket_number }}"
+                            data-client-name="{{ form.instance.client.nome_fantasia }}"
+                            data-solicitante="{{ form.instance.solicitante }}"
+                            data-tipo="{{ form.instance.get_tipo_display }}"
+                            data-categoria="{{ form.instance.categoria }}"
+                            data-titulo="{{ form.instance.titulo }}"
+                            data-descricao="{{ form.instance.descricao|escapejs }}"
+                            data-prioridade="{{ form.instance.get_prioridade_display }}">
+                        Ajuda IA
+                    </button>
+                {% endif %}
+                
+                <a href="{% url 'itms:ticket_list' %}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if form.instance.ticket_number %}
+<!-- Modal de Ajuda da IA -->
+<div id="aiModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header" id="aiModalHeader" style="display: none;">
+            <h3 class="modal-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #8a5cf6; fill: #8a5cf6;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></polygon></svg>
+                Ajuda da Inteligência Artificial
+            </h3>
+        </div>
+        <div class="modal-body" id="aiModalBody">
+            <!-- Conteúdo dinâmico será injetado aqui -->
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeAiModal() {
+        document.getElementById('aiModal').classList.remove('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const aiButton = document.querySelector('.btn-ai-help');
+        const modal = document.getElementById('aiModal');
+        const modalBody = document.getElementById('aiModalBody');
+        const modalHeader = document.getElementById('aiModalHeader');
+
+        if (aiButton) {
+            aiButton.addEventListener('click', async function() {
+                // Esconde header ao iniciar o carregamento
+                modalHeader.style.display = 'none';
+                
+                // Abre o modal e mostra carregando
+                modalBody.innerHTML = `
+                    <div class="ai-loading-container">
+                        <div class="ai-spinner"></div>
+                        <p style="font-weight: 500; color: var(--text-muted); margin: 0;">A IA está analisando este ticket e gerando sugestões de resolução...</p>
+                    </div>
+                `;
+                modal.classList.add('active');
+
+                const ticketData = {
+                    ticket_number: this.getAttribute('data-ticket-number'),
+                    client_name: this.getAttribute('data-client-name'),
+                    solicitante: this.getAttribute('data-solicitante'),
+                    tipo: this.getAttribute('data-tipo'),
+                    categoria: this.getAttribute('data-categoria'),
+                    titulo: this.getAttribute('data-titulo'),
+                    descricao: this.getAttribute('data-descricao'),
+                    prioridade: this.getAttribute('data-prioridade')
+                };
+
+                try {
+                    const response = await fetch('http://localhost:8001/v1/ticket-help', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer erp-ufg-static-token-998877'
+                        },
+                        body: JSON.stringify(ticketData)
+                    });
+
+                    // Mostra o header agora que a resposta chegou
+                    modalHeader.style.display = 'flex';
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.detail || 'Erro na resposta da API');
+                    }
+
+                    const data = await response.json();
+                    
+                    // Renderizar Markdown simples
+                    modalBody.innerHTML = `
+                        <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); font-size: 0.875rem; color: var(--text-muted);">
+                            <strong>Ticket:</strong> ${data.ticket_number} | <strong>Modelo:</strong> ${data.model_used}
+                        </div>
+                        <div class="ai-response">
+                            ${parseSimpleMarkdown(data.suggestion)}
+                        </div>
+                    `;
+
+                } catch (error) {
+                    // Mostra o header mesmo em caso de erro para permitir ver o título
+                    modalHeader.style.display = 'flex';
+                    
+                    modalBody.innerHTML = `
+                        <div class="alert alert-error" style="margin: 0;">
+                            <strong>Erro ao obter ajuda:</strong> ${error.message}<br><br>
+                            <small>Certifique-se de que o microsserviço de IA está em execução na porta 8001 e que a chave GEMINI_API_KEY está configurada.</small>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        // Função simples para parsear Markdown no front-end
+        function parseSimpleMarkdown(text) {
+            if (!text) return '';
+            
+            // Sanitiza HTML básico para evitar XSS
+            let html = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Títulos
+            html = html.replace(/^### (.*$)/gim, '<h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-color);">$1</h4>');
+            html = html.replace(/^## (.*$)/gim, '<h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 700; color: var(--text-color);">$1</h3>');
+            html = html.replace(/^# (.*$)/gim, '<h2 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-weight: 800; color: var(--text-color);">$1</h2>');
+
+            // Negrito
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Itálico
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            // Código inline
+            html = html.replace(/`(.*?)`/g, '<code style="background-color: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace;">$1</code>');
+
+            // Listas
+            html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li style="margin-left: 1rem; margin-bottom: 0.25rem;">$1</li>');
+            
+            // Organizar com quebras de linha
+            html = html.replace(/\n/g, '<br>');
+
+            return html;
+        }
+
+        // Fechar clicando fora do modal
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeAiModal();
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

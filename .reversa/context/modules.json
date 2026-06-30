@@ -1,0 +1,43 @@
+{
+  "modules": [
+    {
+      "name": "clientes",
+      "entities": [
+        {
+          "name": "Cliente",
+          "fields": 21,
+          "has_uuid": true
+        }
+      ],
+      "services": [],
+      "logic_complexity": "baixa"
+    },
+    {
+      "name": "itms",
+      "entities": [
+        {
+          "name": "TicketModel",
+          "fields": 18,
+          "has_uuid": true
+        },
+        {
+          "name": "ChangeModel",
+          "fields": 21,
+          "has_uuid": true
+        },
+        {
+          "name": "AuditLogModel",
+          "fields": 9,
+          "has_uuid": true
+        }
+      ],
+      "services": [
+        {
+          "name": "ITMSService",
+          "methods": ["open_ticket", "update_ticket_status", "create_change"]
+        }
+      ],
+      "logic_complexity": "média"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  ai_api:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-erp-ufg-super-secret-key-12345}
+      - API_TOKEN=${API_TOKEN:-erp-ufg-static-token-998877}
+    restart: always

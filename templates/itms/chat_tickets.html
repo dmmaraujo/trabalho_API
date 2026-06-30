@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat com IA - Tickets - ERP UFG{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <a href="{% url 'itms:dashboard' %}" style="text-decoration: none; color: var(--text-muted); font-size: 0.875rem;">&larr; Voltar ao Dashboard</a>
+            <h1 style="margin-top: 0.5rem; margin-bottom: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #6366f1; fill: rgba(99, 102, 241, 0.1);"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></polygon></svg>
+                Assistente de Tickets
+            </h1>
+        </div>
+        <span class="badge badge-padrao" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.35rem;">
+            <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--success-color); animation: pulse 2s infinite;"></span>
+            Gemini 2.5 Flash
+        </span>
+    </div>
+
+    <!-- Chat container -->
+    <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 600px; border-radius: 1rem;">
+        <!-- Chat body -->
+        <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; background-color: #fafafa;">
+            <!-- Initial welcome message -->
+            <div class="message-wrapper assistant">
+                <div class="message-avatar">IA</div>
+                <div class="message-bubble">
+                    <p style="margin: 0; font-weight: 600; margin-bottom: 0.5rem;">Olá! Eu sou o Assistente Inteligente do ERP UFG.</p>
+                    <p style="margin: 0;">Eu tenho acesso a todos os tickets abertos no momento. Você pode me fazer perguntas como:</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;">
+                        <button class="chip" onclick="askPreset('Quantos tickets críticos nós temos e quais são?')">Tickets críticos?</button>
+                        <button class="chip" onclick="askPreset('Resuma o status geral dos tickets abertos.')">Resumo geral</button>
+                        <button class="chip" onclick="askPreset('Quais são os tickets do tipo Incidente?')">Listar incidentes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat input area -->
+        <div style="padding: 1.25rem; border-top: 1px solid var(--border-color); background-color: white;">
+            <form id="chatForm" style="display: flex; gap: 0.75rem; align-items: center;">
+                {% csrf_token %}
+                <input type="text" id="userInput" class="form-control" placeholder="Pergunte sobre prazos, prioridades, clientes..." style="margin: 0; flex: 1;" autocomplete="off" required>
+                <button type="submit" class="btn btn-ai" style="padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.375rem; height: 100%;">
+                    <span>Enviar</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0% { transform: scale(0.95); opacity: 0.5; }
+        50% { transform: scale(1.15); opacity: 1; }
+        100% { transform: scale(0.95); opacity: 0.5; }
+    }
+
+    .message-wrapper {
+        display: flex;
+        gap: 0.75rem;
+        max-width: 85%;
+        margin-bottom: 0.5rem;
+    }
+
+    .message-wrapper.assistant {
+        align-self: flex-start;
+    }
+
+    .message-wrapper.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.75rem;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .assistant .message-avatar {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    }
+
+    .user .message-avatar {
+        background-color: var(--text-muted);
+    }
+
+    .message-bubble {
+        padding: 0.85rem 1.1rem;
+        border-radius: 1rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    .assistant .message-bubble {
+        background-color: white;
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+        border-top-left-radius: 0;
+    }
+
+    .user .message-bubble {
+        background-color: var(--primary-color);
+        color: white;
+        border-top-right-radius: 0;
+    }
+
+    .chip {
+        background-color: #f3f4f6;
+        border: 1px solid var(--border-color);
+        border-radius: 9999px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.825rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+    }
+
+    .chip:hover {
+        background-color: #e5e7eb;
+        color: var(--text-color);
+        border-color: #d1d5db;
+    }
+
+    .ai-loading-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem;
+    }
+
+    .ai-dots {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .ai-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--text-muted);
+        border-radius: 50%;
+        animation: wave 1.2s infinite ease-in-out;
+    }
+
+    .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+    .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes wave {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+    }
+
+    .ai-response-content table {
+        border: 1px solid var(--border-color);
+        margin: 1rem 0;
+        background-color: white;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .ai-response-content th, .ai-response-content td {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .ai-response-content th {
+        background-color: #f9fafb;
+    }
+</style>
+
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+
+    function appendMessage(sender, text, isMarkdown = false) {
+        const wrapper = document.createElement('div');
+        wrapper.className = `message-wrapper ${sender}`;
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = sender === 'assistant' ? 'IA' : 'Você';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        
+        if (isMarkdown) {
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'ai-response-content';
+            contentDiv.innerHTML = parseSimpleMarkdown(text);
+            bubble.appendChild(contentDiv);
+        } else {
+            const p = document.createElement('p');
+            p.style.margin = '0';
+            p.textContent = text;
+            bubble.appendChild(p);
+        }
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendLoading() {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'message-wrapper assistant temp-loading';
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = 'IA';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+        
+        bubble.innerHTML = `
+            <div class="ai-loading-container">
+                <div class="ai-dots">
+                    <div class="ai-dot"></div>
+                    <div class="ai-dot"></div>
+                    <div class="ai-dot"></div>
+                </div>
+                <span style="font-size: 0.875rem; color: var(--text-muted);">Consultando tickets...</span>
+            </div>
+        `;
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeLoading() {
+        const loading = document.querySelector('.temp-loading');
+        if (loading) {
+            loading.remove();
+        }
+    }
+
+    function askPreset(question) {
+        userInput.value = question;
+        chatForm.requestSubmit();
+    }
+
+    chatForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const question = userInput.value.trim();
+        if (!question) return;
+
+        appendMessage('user', question);
+        userInput.value = '';
+        appendLoading();
+
+        try {
+            const response = await fetch('.', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify({ query: question })
+            });
+
+            removeLoading();
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error || 'Erro ao processar requisição');
+            }
+
+            const data = await response.json();
+            appendMessage('assistant', data.response, true);
+        } catch (error) {
+            removeLoading();
+            appendMessage('assistant', `⚠️ Ocorreu um erro: ${error.message}. Por favor, verifique se a API de IA está ativa.`);
+        }
+    });
+
+    function parseSimpleMarkdown(text) {
+        if (!text) return '';
+        
+        // Sanitizar HTML
+        let html = text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+
+        // Tabelas Markdown simples
+        const lines = html.split('\n');
+        let inTable = false;
+        let tableHeaderRead = false;
+        let parsedLines = [];
+
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i].trim();
+            if (line.startsWith('|') && line.endsWith('|')) {
+                if (!inTable) {
+                    inTable = true;
+                    parsedLines.push('<table class="table">');
+                }
+                const cells = line.split('|').slice(1, -1).map(c => c.trim());
+                
+                // Ignorar linhas de separação (ex: |---|---|)
+                if (cells.every(c => /^:-*|-*:-*|-*:$/.test(c))) {
+                    continue;
+                }
+
+                if (!tableHeaderRead) {
+                    parsedLines.push('<thead><tr>' + cells.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>');
+                    tableHeaderRead = true;
+                } else {
+                    parsedLines.push('<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>');
+                }
+            } else {
+                if (inTable) {
+                    parsedLines.push('</tbody></table>');
+                    inTable = false;
+                    tableHeaderRead = false;
+                }
+                parsedLines.push(lines[i]);
+            }
+        }
+        if (inTable) {
+            parsedLines.push('</tbody></table>');
+        }
+        html = parsedLines.join('\n');
+
+        // Títulos
+        html = html.replace(/^### (.*$)/gim, '<h4 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-color);">$1</h4>');
+        html = html.replace(/^## (.*$)/gim, '<h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 700; color: var(--text-color);">$1</h3>');
+        html = html.replace(/^# (.*$)/gim, '<h2 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 800; color: var(--text-color);">$1</h2>');
+
+        // Negrito
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        // Itálico
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+        // Código inline
+        html = html.replace(/`(.*?)`/g, '<code style="background-color: #f3f4f6; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace;">$1</code>');
+
+        // Listas simples
+        html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li style="margin-left: 1rem; margin-bottom: 0.25rem;">$1</li>');
+        
+        // Organizar parágrafos simples e quebras de linha
+        html = html.replace(/\n/g, '<br>');
+
+        return html;
+    }
+</script>
+{% endblock %}
