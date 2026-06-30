@@ -111,7 +111,7 @@ API_TOKEN=erp-ufg-static-token-998877
 ## 🔑 Acesso Inicial
 * **URL do ERP**: `http://127.0.0.1:8000/`
 * **Usuário Administrador**: `admin`
-* **Senha**: `password123`
+* **Senha**: `admin`
 
 ---
 
